@@ -1,23 +1,14 @@
 # ibex
 
-<h1 align="center">
-  <img src="assets/logo.png" alt="ibex" width="200px">
-  <br>
-  ibex
-
-  iOS Backup Extraction Tool
-  <br>
-</h1>
-
 <p align="center">
   <a href="https://golang.org">
-    <img src="https://img.shields.io/badge/Go-1.19+-00ADD8?style=flat-square&logo=go" alt="go version" />
+    <img src="https://img.shields.io/badge/Go-1.23+-00ADD8?style=flat-square&logo=go" alt="go version" />
   </a>
   <a href="./LICENSE">
     <img src="https://img.shields.io/badge/license-MIT-blue.svg?style=flat-square" alt="License" />
   </a>
   <a href="https://github.com/initz3r0/ibex/releases/latest">
-    <img src="https://img.shields.io/github/v/release/yourusername/ibex?style=flat-square" alt="Latest Release" />
+    <img src="https://img.shields.io/github/v/release/initz3r0/ibex?style=flat-square" alt="Latest Release" />
   </a>
 </p>
 
@@ -28,13 +19,13 @@
 
 ## Features
 
-- 🔐 Decrypt encrypted iOS backups
-- 📱 Support for latest iOS versions
-- 💻 Cross-platform compatibility (macOS, Windows, Linux)
-- 🚀 Automatic backup detection
-- 🎯 Single file extraction based on filename match
-- 📂 Structured output organization
-- 🔍 Detailed manifest parsing and extraction
+- Decrypt encrypted iOS backups
+- Support for latest iOS versions
+- Cross-platform compatibility (macOS, Windows, Linux)
+- Automatic backup detection
+- Single file extraction based on filename match
+- Structured output organization
+- Detailed manifest parsing and extraction
 
 ## Installation
 
@@ -78,7 +69,7 @@ ibex -b /path/to/backup -p "backup_password" -o /path/to/output
 # Specify a single file for decryption and extraction
 ibex -b /path/to/backup -o /path/to/output --file sms.db
 
-# Specify relative path preserved ouput
+# Specify relative path preserved output
 ibex -b /path/to/backup -o /path/to/output -r
 ```
 
@@ -164,7 +155,7 @@ If you find this project valuable and would like to support its mission, instead
 
 If you have general questions or are in need of tooling support, please reach out on Github or Bsky [@initz3r0.bsky.social](https://bsky.app/profile/initz3r0.bsky.social).
 
-If you believe you are a victim of spyware and/or stalkware, please seek assistance or guidance by reviewing the resources below:
+If you believe you are a victim of spyware and/or stalkerware, please seek assistance or guidance by reviewing the resources below:
 
 - https://www.accessnow.org/help/
 - https://stopstalkerware.org/information-for-survivors/
