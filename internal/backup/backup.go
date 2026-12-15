@@ -216,7 +216,7 @@ func ProcessFiles(manifestDBPath, backupPath string, kb *types.Keybag, outDir st
 				continue
 			}
 
-			fileData, err := decrypt.GetUnencryptedFileFromBackup(kb, backupPath, fileID, fileSize)
+			fileData, err := decrypt.GetUnencryptedFileFromBackup(kb, backupPath, fileID)
 			if err != nil {
 				slog.Warn("Unable to decrypt.", "FileID", fileID, "RelativePath", relativePath, "Error", err)
 				// If a target file was specified, do not exit – try next. Hence the continue.
@@ -236,7 +236,7 @@ func ProcessFiles(manifestDBPath, backupPath string, kb *types.Keybag, outDir st
 			continue
 		}
 
-		fileData, err := decrypt.DecryptFileFromBackup(kb, backupPath, fileID, protClass, wrappedKey, fileSize)
+		fileData, err := decrypt.DecryptFileFromBackup(kb, backupPath, fileID, protClass, wrappedKey)
 		if err != nil {
 			slog.Warn("Unable to decrypt.", "FileID", fileID, "RelativePath", relativePath, "Error", err)
 			// If a target file was specified, do not exit – try next. Hence the continue.
