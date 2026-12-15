@@ -150,9 +150,8 @@ func AesDecryptCBC(data, key []byte) ([]byte, error) {
 	if len(data) < aes.BlockSize {
 		return nil, fmt.Errorf("ciphertext too short")
 	}
-	remainder := len(data) % aes.BlockSize
-	if remainder != 0 {
-		data = data[:len(data)-remainder]
+	if len(data)%aes.BlockSize != 0 {
+		return nil, fmt.Errorf("ciphertext is not a multiple of the block size")
 	}
 	block, err := aes.NewCipher(key)
 	if err != nil {
@@ -165,10 +164,25 @@ func AesDecryptCBC(data, key []byte) ([]byte, error) {
 	return plaintext, nil
 }
 
-// decryptFileFromBackup uses the keybag to unwrap the per-file key, and decrypts the actual file bytes.
-func GetUnencryptedFileFromBackup(kb *types.Keybag, backupRoot, fileID string, fileSize int) ([]byte, error) {
+// removePKCS7Padding strips PKCS#7 padding (RFC 2315), matching python's remove_cbc_padding
+func RemovePKCS7Padding(data []byte) ([]byte, error) {
+	if len(data) == 0 {
+		return nil, fmt.Errorf("plaintext too short")
+	}
+	// last byte is the number of padding bytes
+	n := int(data[len(data)-1])
+	if n == 0 || n > aes.BlockSize || n > len(data) {
+		return nil, fmt.Errorf("invalid padding length (got %d)", n)
+	}
+	// check all padding bytes == n
+	if !bytes.Equal(data[len(data)-n:], bytes.Repeat([]byte{byte(n)}, n)) {
+		return nil, fmt.Errorf("invalid padding bytes")
+	}
+	return data[:len(data)-n], nil
+}
 
-	fmt.Println("EXTRACTING UNENCRYPTED FILE")
+// decryptFileFromBackup uses the keybag to unwrap the per-file key, and decrypts the actual file bytes.
+func GetUnencryptedFileFromBackup(kb *types.Keybag, backupRoot, fileID string) ([]byte, error) {
 
 	subdir := strings.ToLower(fileID[:2])
 
@@ -177,16 +191,11 @@ func GetUnencryptedFileFromBackup(kb *types.Keybag, backupRoot, fileID string, f
 	if err != nil {
 		return nil, fmt.Errorf("failed to read backup file %s: %w", fileID, err)
 	}
-
-	// The file may have padding. Truncate to actual size:
-	if len(unEncData) > fileSize {
-		unEncData = unEncData[:fileSize]
-	}
 	return unEncData, nil
 }
 
 // decryptFileFromBackup uses the keybag to unwrap the per-file key, and decrypts the actual file bytes.
-func DecryptFileFromBackup(kb *types.Keybag, backupRoot, fileID string, protClass int, wrappedKey []byte, fileSize int) ([]byte, error) {
+func DecryptFileFromBackup(kb *types.Keybag, backupRoot, fileID string, protClass int, wrappedKey []byte) ([]byte, error) {
 	// We must first unwrap "wrappedKey" using the class's KEY. That means:
 	//   1) locate the class key in kb.ClassKeys
 	//   2) unwrap if not unwrapped, etc.
@@ -217,9 +226,10 @@ func DecryptFileFromBackup(kb *types.Keybag, backupRoot, fileID string, protClas
 	if err != nil {
 		return nil, fmt.Errorf("AES decryption error: %w", err)
 	}
-	// The file may have padding. Truncate to actual size:
-	if len(dec) > fileSize {
-		dec = dec[:fileSize]
+	// The file has PKCS#7 padding. Don't use the Manifest file size, it can be wrong:
+	dec, err = RemovePKCS7Padding(dec)
+	if err != nil {
+		return nil, fmt.Errorf("failed to remove padding: %w", err)
 	}
 	return dec, nil
 }
@@ -280,6 +290,10 @@ func DecryptManifestDB(backupPath string, dbKey []byte, outDir string) (string, 
 	decDB, err := AesDecryptCBC(encDB, dbKey)
 	if err != nil {
 		return "", fmt.Errorf("aesDecryptCBC error on Manifest.db: %v", err)
+	}
+	decDB, err = RemovePKCS7Padding(decDB)
+	if err != nil {
+		return "", fmt.Errorf("removePKCS7Padding error on Manifest.db: %v", err)
 	}
 	manifestDBPath := filepath.Join(outDir, "Decrypted_Manifest.db")
 	if err := os.WriteFile(manifestDBPath, decDB, 0600); err != nil {
